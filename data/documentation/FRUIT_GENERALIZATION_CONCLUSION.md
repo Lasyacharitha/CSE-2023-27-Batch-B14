@@ -22,15 +22,21 @@ Features:
 
 ## Results
 
-### Stratified 5-fold cross-validation
+### Historical Stratified 5-fold cross-validation
 
 | Configuration | Accuracy |
 |---|---:|
 | All features | 99.85% |
 | Without light | 95.88% |
 
-These results represent internal classification performance.
-They do not establish real-world spoilage prediction accuracy.
+These are historical exploratory results. The original model
+configuration, validation folds and prediction files are unavailable.
+They have not been independently reproduced.
+
+They represent internal classification performance and do not
+establish real-world spoilage prediction accuracy. Current
+reproducible results are documented in
+REPRODUCIBLE_CLASSICAL_COMPARISON.md.
 
 ### Leave-One-Fruit-Out validation
 

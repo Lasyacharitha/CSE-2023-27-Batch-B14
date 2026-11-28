@@ -36,6 +36,22 @@ Mendeley Fruit Storage Environmental Classification Dataset.
 - reports/random_forest_5fold_predictions.csv
 - reports/xgboost_5fold_predictions.csv
 
+## Leave-One-Fruit-Out Validation
+
+The following results are from the previously documented
+fruit-wise generalization experiment.
+
+| Fruit | RF Balanced Accuracy | XGBoost Balanced Accuracy |
+|---|---:|---:|
+| Banana | 63.92% | 62.73% |
+| Orange | 71.92% | 90.74% |
+| Pineapple | 36.97% | 33.62% |
+| Tomato | 70.61% | 63.36% |
+
+These results are separate from the five-fold cross-validation
+results above. They show inconsistent performance on unseen
+fruit categories, particularly Pineapple.
+
 ## Interpretation
 
 Random Forest achieved slightly higher scores than XGBoost
@@ -46,13 +62,20 @@ superiority of either algorithm.
 
 ## Historical Results
 
-Earlier reports recorded:
-- Random Forest: 99.85% five-fold accuracy.
-- XGBoost: 99.49% five-fold accuracy.
+Earlier reports recorded the following five-fold results:
 
-The original configurations and prediction files are unavailable.
-These historical values are therefore kept separate from the
-current reproducible results.
+| Metric | Random Forest | XGBoost |
+|---|---:|---:|
+| Accuracy | 99.85% | 99.49% |
+| Balanced Accuracy | 99.85% | 99.50% |
+| BAD F1-score | 99.83% | 99.42% |
+
+These are historical, unverified results. The original model
+configurations, validation folds and prediction files are
+unavailable, so the values cannot be independently reproduced.
+
+They are preserved for research traceability and must not be
+confused with the current reproducible results reported above.
 
 ## Scientific Limitations
 

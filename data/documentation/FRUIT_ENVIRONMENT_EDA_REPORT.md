@@ -25,9 +25,20 @@ Mendeley Data - Fruit Storage Environmental Dataset
 - Small groups with fewer than 10 observations require cautious interpretation.
 - Light intensity has a strong association with the BAD classification.
 
-## Preliminary Random Forest Results
+## Historical Preliminary Random Forest Results
+
+Earlier exploratory records reported:
+
 - All features accuracy: 99.82%
 - Without light intensity accuracy: 96.24%
+
+These are historical results. Their exact model configuration,
+validation folds and original prediction files are unavailable.
+They have not been independently reproduced and must not be
+compared directly with the current reproducible five-fold results.
+
+The current reproducible Random Forest accuracy is documented
+in RANDOM_FOREST_REPRODUCIBILITY.md.
 
 ## Limitations
 - Exact GOOD/BAD label-generation methodology requires further verification.
