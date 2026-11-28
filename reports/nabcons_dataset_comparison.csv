@@ -1,0 +1,49 @@
+category,crop,farm_loss_percent,market_loss_percent,calculated_total_loss,Sl. No,Crops,Commodities,% Average Loss,difference
+Cereals,Paddy,4.16,0.61,4.7700000000000005,1,Cereals,Paddy,4.77,0.0
+Cereals,Wheat,3.61,0.56,4.17,2,Cereals,Wheat,4.17,0.0
+Cereals,Maize,3.22,0.67,3.89,3,Cereals,Maize,3.89,0.0
+Cereals,Bajra,3.59,0.78,4.37,4,Cereals,Bajra,4.37,0.0
+Cereals,Sorghum,4.75,1.17,5.92,5,Cereals,Sorghum,5.92,0.0
+Pulses,Pigeon Pea,4.67,0.99,5.66,6,Pulses,Pigeon Pea,5.65,0.01
+Pulses,Chickpea,5.89,0.85,6.739999999999999,7,Pulses,Chick Pea,6.74,-0.0
+Pulses,Green Gram,5.3,0.89,6.1899999999999995,9,Pulses,Green Gram,6.19,-0.0
+Pulses,Black Gram,4.95,0.88,5.83,8,Pulses,Black Gram,5.83,0.0
+Oilseeds,Mustard,4.08,0.38,4.46,10,Oilseed,Mustard,4.46,0.0
+Oilseeds,Cottonseed,2.47,0.4,2.87,11,Oilseed,Cottonseed,2.87,0.0
+Oilseeds,Soybean,6.58,0.93,7.51,12,Oilseed,Soybean,7.51,0.0
+Oilseeds,Safflower,2.66,0.4,3.06,13,Oilseed,Safflower,3.06,0.0
+Oilseeds,Sunflower,3.3,1.08,4.38,14,Oilseed,Sunflower,4.38,0.0
+Oilseeds,Groundnut,4.7,1.03,5.73,15,Oilseed,Groundnut,5.73,0.0
+Fruits,Apple,7.87,1.64,9.51,16,Fruits,Apple,9.51,0.0
+Fruits,Banana,5.17,2.4,7.57,17,Fruits,Banana,7.57,0.0
+Fruits,Citrus,5.53,2.18,7.710000000000001,18,Fruits,Citrus,7.71,0.0
+Fruits,Grapes,5.09,2.05,7.14,19,Fruits,Grapes,7.15,-0.01
+Fruits,Guava,11.59,3.46,15.05,20,Fruits,Guava,15.05,0.0
+Fruits,Mango,6.03,2.5,8.530000000000001,21,Fruits,Mango,8.53,0.0
+Fruits,Papaya,3.77,2.82,6.59,22,Fruits,Papaya,6.59,0.0
+Fruits,Sapota,6.22,3.32,9.54,23,Fruits,Sapota,9.53,0.01
+Fruits,Pineapple,4.22,1.8,6.02,24,Fruits,Pineapple,6.02,0.0
+Fruits,Pomegranate,4.09,2.73,6.82,25,Fruits,Pomegranate,6.82,0.0
+Fruits,Muskmelon,4.12,2.71,6.83,26,Fruits,Muskmelon,6.83,0.0
+Vegetables,Cabbage,5.83,2.32,8.15,27,Vegetables,Cabbage,8.15,0.0
+Vegetables,Cauliflower,5.76,2.13,7.89,28,Vegetables,Cauliflower,7.89,0.0
+Vegetables,Green pea,4.67,1.76,6.43,29,Vegetables,Green Pea,6.43,0.0
+Vegetables,Mushroom,6.21,0.99,7.2,30,Vegetables,Mushroom,7.2,0.0
+Vegetables,Onion,5.31,1.96,7.27,31,Vegetables,Onion,7.26,0.01
+Vegetables,Potato,5.1,0.86,5.96,32,Vegetables,Potato,5.96,0.0
+Vegetables,Tomato,8.37,3.25,11.62,33,Vegetables,Tomato,11.61,0.01
+Vegetables,Tapioca,3.39,1.48,4.87,34,Vegetables,Tapioca,4.87,0.0
+Vegetables,Bottle Gourd,4.69,2.32,7.01,35,Vegetables,Bottle gourd,7.01,0.0
+Vegetables,Brinjal,4.75,2.66,7.41,36,Vegetables,Brinjal,7.41,0.0
+Vegetables,Beans,3.68,3.43,7.11,37,Vegetables,Beans,7.11,0.0
+Vegetables,Radish,3.96,2.5,6.46,38,Vegetables,Radish,6.46,0.0
+Vegetables,Capsicum,2.6,2.55,5.15,39,Vegetables,Capsicum,5.15,0.0
+Vegetables,Okra,3.76,2.25,6.01,40,Vegetables,Okra,6.01,0.0
+Plantation and spices,Areca Nut,3.58,0.83,4.41,47,Plantation Crops and Spices,Arecanut,4.41,0.0
+Plantation and spices,Cashew nut,3.11,0.61,3.7199999999999998,48,Plantation Crops and Spices,Cashew nut,3.72,-0.0
+Plantation and spices,Coconut,2.85,1.0,3.85,49,Plantation Crops and Spices,Coconut,3.86,-0.01
+Plantation and spices,Sugar cane,5.63,1.71,7.34,50,Plantation Crops and Spices,Sugarcane,7.33,0.01
+Plantation and spices,Black Pepper,1.11,0.19,1.3,51,Plantation Crops and Spices,Black Pepper,1.29,0.01
+Plantation and spices,Chilli,5.2,0.91,6.11,52,Plantation Crops and Spices,Chilli,6.11,0.0
+Plantation and spices,Coriander,4.72,0.6,5.319999999999999,53,Plantation Crops and Spices,Coriander,5.32,-0.0
+Plantation and spices,Turmeric,3.78,1.57,5.35,54,Plantation Crops and Spices,Turmeric,5.36,-0.01

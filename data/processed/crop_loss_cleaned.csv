@@ -1,0 +1,49 @@
+category,crop,farm_loss_percent,market_loss_percent
+Cereals,Paddy,4.16,0.61
+Cereals,Wheat,3.61,0.56
+Cereals,Maize,3.22,0.67
+Cereals,Bajra,3.59,0.78
+Cereals,Sorghum,4.75,1.17
+Pulses,Pigeon Pea,4.67,0.99
+Pulses,Chickpea,5.89,0.85
+Pulses,Green Gram,5.3,0.89
+Pulses,Black Gram,4.95,0.88
+Oilseeds,Mustard,4.08,0.38
+Oilseeds,Cottonseed,2.47,0.4
+Oilseeds,Soybean,6.58,0.93
+Oilseeds,Safflower,2.66,0.4
+Oilseeds,Sunflower,3.3,1.08
+Oilseeds,Groundnut,4.7,1.03
+Fruits,Apple,7.87,1.64
+Fruits,Banana,5.17,2.4
+Fruits,Citrus,5.53,2.18
+Fruits,Grapes,5.09,2.05
+Fruits,Guava,11.59,3.46
+Fruits,Mango,6.03,2.5
+Fruits,Papaya,3.77,2.82
+Fruits,Sapota,6.22,3.32
+Fruits,Pineapple,4.22,1.8
+Fruits,Pomegranate,4.09,2.73
+Fruits,Muskmelon,4.12,2.71
+Vegetables,Cabbage,5.83,2.32
+Vegetables,Cauliflower,5.76,2.13
+Vegetables,Green pea,4.67,1.76
+Vegetables,Mushroom,6.21,0.99
+Vegetables,Onion,5.31,1.96
+Vegetables,Potato,5.1,0.86
+Vegetables,Tomato,8.37,3.25
+Vegetables,Tapioca,3.39,1.48
+Vegetables,Bottle Gourd,4.69,2.32
+Vegetables,Brinjal,4.75,2.66
+Vegetables,Beans,3.68,3.43
+Vegetables,Radish,3.96,2.5
+Vegetables,Capsicum,2.6,2.55
+Vegetables,Okra,3.76,2.25
+Plantation and spices,Areca Nut,3.58,0.83
+Plantation and spices,Cashew nut,3.11,0.61
+Plantation and spices,Coconut,2.85,1.0
+Plantation and spices,Sugar cane,5.63,1.71
+Plantation and spices,Black Pepper,1.11,0.19
+Plantation and spices,Chilli,5.2,0.91
+Plantation and spices,Coriander,4.72,0.6
+Plantation and spices,Turmeric,3.78,1.57

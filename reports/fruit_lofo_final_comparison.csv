@@ -1,0 +1,5 @@
+Fruit,RF_Accuracy,RF_Balanced_Accuracy,RF_BAD_F1,Baseline_Accuracy,Baseline_Balanced_Accuracy
+Banana,0.5276,0.6392,0.586,0.6609,0.5
+Orange,0.74,0.7192,0.6096,0.5369,0.5
+Pineapple,0.3748,0.3697,0.1519,0.5101,0.5
+Tomato,0.7318,0.7061,0.6272,0.5715,0.5

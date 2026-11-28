@@ -1,0 +1,5 @@
+Unseen_Fruit,Test_Samples,Accuracy,BAD_F1
+Banana,1268,0.5276,0.586
+Orange,2438,0.74,0.6096
+Pineapple,1590,0.3748,0.1519
+Tomato,2819,0.7318,0.6272

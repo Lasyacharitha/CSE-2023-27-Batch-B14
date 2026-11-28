@@ -1,0 +1,5 @@
+Unseen_Fruit,Training_Majority_Class,Test_Samples,Baseline_Accuracy,Baseline_BAD_F1
+Banana,GOOD,1268,0.6609,0.0
+Orange,GOOD,2438,0.5369,0.0
+Pineapple,GOOD,1590,0.5101,0.0
+Tomato,GOOD,2819,0.5715,0.0
