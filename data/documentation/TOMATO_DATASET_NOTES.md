@@ -99,3 +99,50 @@ weight-loss observations.
 
 These datasets are not yet approved as a combined training
 dataset for a general-purpose crop-loss prediction model.
+
+## Figure 6: Additional Data Integrity Findings
+
+An integrity audit of the original weight worksheet identified:
+
+- Day 0 observations: 94
+- Day 14 observations: 187
+- Negative weight differences: 33
+- Zero weight differences: 0
+- Missing weight differences: 0
+
+All 33 negative differences are present in the original Excel
+workbook and are calculated using its existing formulas.
+They have not been introduced by preprocessing.
+
+### Confirmed Formula Pairing Error
+
+Excel row 259 contains a treatment-pairing inconsistency:
+
+- Day 14 treatment: C2
+- Referenced Day 0 treatment: C1
+- Final weight: 103 g
+- Calculated difference: -42 g
+- Calculated percentage: -68.85%
+
+The original formula references the wrong treatment group.
+The correct initial measurement cannot be established confidently
+without sample identifiers.
+
+### Duplicate Observations
+
+Exact duplicate observations are present in both the original
+workbook and processed dataset. They have been preserved because
+the available data does not establish whether they represent
+repeated measurements or accidental duplication.
+
+### Data Handling Decision
+
+- Preserve the original Excel workbook unchanged.
+- Do not automatically remove negative differences.
+- Do not automatically remove duplicate observations.
+- Do not manually correct the mismatched pairing without
+  supporting experimental evidence.
+- Treat Figure 6 as exploratory experimental data until its
+  measurement and pairing limitations are resolved.
+
+Detailed findings: TOMATO_WEIGHT_LOSS_INTEGRITY_AUDIT.md
