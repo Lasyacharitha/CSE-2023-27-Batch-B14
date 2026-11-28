@@ -45,7 +45,12 @@ print(
     ]
 )
 
-
+print("\n========== TOP 5 CROPS BY MARKET LOSS ==========")
+print(
+    df.nlargest(5, "market_loss_percent")[
+        ["crop", "market_loss_percent"]
+    ]
+)
 # 5. Correlation
 print("\n========== CORRELATION ==========")
 print(df[["farm_loss_percent", "market_loss_percent"]].corr())
@@ -68,6 +73,8 @@ plt.xticks(rotation=30)
 plt.tight_layout()
 plt.savefig(REPORT_DIR / "market_loss_by_category.png", dpi=300)
 plt.close()
+
+
 
 
 print("\nAnalysis completed successfully!")
