@@ -94,14 +94,57 @@ for row in rows[header_index + 1:]:
         })
 
 df = pd.DataFrame(records)
+EXPECTED_CROPS = {
+    "Cereals": {
+        "Paddy", "Wheat", "Maize", "Bajra", "Sorghum"
+    },
+    "Pulses": {
+        "Pigeon Pea", "Chickpea", "Green Gram", "Black Gram"
+    },
+    "Oilseeds": {
+        "Mustard", "Cottonseed", "Soybean",
+        "Safflower", "Sunflower", "Groundnut"
+    },
+    "Fruits": {
+        "Apple", "Banana", "Citrus", "Grapes", "Guava",
+        "Mango", "Papaya", "Sapota", "Pineapple",
+        "Pomegranate", "Muskmelon"
+    },
+    "Vegetables": {
+        "Cabbage", "Cauliflower", "Green pea", "Mushroom",
+        "Onion", "Potato", "Tomato", "Tapioca",
+        "Bottle Gourd", "Brinjal", "Beans", "Radish",
+        "Capsicum", "Okra"
+    },
+    "Plantation and spices": {
+        "Areca Nut", "Cashew nut", "Coconut", "Sugar cane",
+        "Black Pepper", "Chilli", "Coriander", "Turmeric"
+    }
+}
+
+if len(df) != 48:
+    raise ValueError(f"Expected 48 records, found {len(df)}.")
+
+if df.isnull().any().any():
+    raise ValueError("Missing values detected in extracted dataset.")
 
 if df["crop"].duplicated().any():
     raise ValueError("Duplicate crop records detected.")
 
-if len(df) != 48:
+for column in ["farm_loss_percent", "market_loss_percent"]:
+    if not df[column].between(0, 100).all():
+        raise ValueError(f"Invalid percentage values in {column}.")
+
+actual_crops = {
+    category: set(group["crop"])
+    for category, group in df.groupby("category")
+}
+
+if actual_crops != EXPECTED_CROPS:
     raise ValueError(
-        f"Expected 48 crop records, but extracted {len(df)}. "
-        "Please verify the source table."
+        f"Crop names or category assignments do not match.\n"
+        f"Expected: {EXPECTED_CROPS}\n"
+        f"Actual: {actual_crops}"
     )
 
 OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
