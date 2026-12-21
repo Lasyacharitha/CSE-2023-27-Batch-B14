@@ -10,6 +10,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".
 from src.explainability.shap_explainer import explain_single_prediction, load_explainer
 from src.recommendations.advisor import get_preventive_actions
 from src.utils.location_translator import translate_location_list
+from src.utils.mandi_api import evaluate_sell_vs_store, get_mandi_price
 from src.utils.theme import apply_theme
 from src.utils.voice_helper import text_to_speech_bytes
 from src.utils.weather_api import LOCATIONS, get_live_weather
@@ -34,7 +35,7 @@ BACK_LABEL = {
     "te": "← డ్యాష్‌బోర్డ్",
     "hi": "← डैशबोर्ड",
     "kn": "← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
-    "ta": "← டாஷ்போರ್ಡ್",
+    "ta": "← டாஷ்போர்டு",
 }
 
 if st.button(BACK_LABEL[lang]):
@@ -105,6 +106,26 @@ with c3:
     moisture_pct = st.slider(f"💦 {t['moisture_pct']}", 8.0, 28.0, 16.0, 0.5)
     quantity_kg = st.number_input(f"⚖️ {t['quantity_kg']}", min_value=50, max_value=5000, value=500, step=50)
 
+st.markdown("---")
+
+# --- LIVE / REFERENCE MANDI PRICE (Always visible above the Predict button) ---
+st.markdown("### 💰 Current Mandi Price")
+min_p, max_p, modal_p, price_source = get_mandi_price(state, district, crop_type)
+st.caption(f"Source: {price_source} — Prices in ₹ per Quintal (100 kg)")
+
+mp1, mp2, mp3, mp4 = st.columns(4)
+mp1.metric("Min Price", f"₹{min_p:,.0f}/q")
+mp2.metric("Modal Price", f"₹{modal_p:,.0f}/q")
+mp3.metric("Max Price", f"₹{max_p:,.0f}/q")
+expected_change = mp4.number_input(
+    "Expected Price Change (%)",
+    min_value=-30.0,
+    max_value=50.0,
+    value=5.0,
+    step=1.0,
+    help="Estimated % change in mandi price if you store and sell later.",
+)
+
 st.write("")
 if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True):
     model, prep, explainer = load_explainer()
@@ -144,6 +165,41 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
         f"<b>{t['risk_level']}</b><br><span style='font-size:24px;'>{risk_text}</span></div>",
         unsafe_allow_html=True,
     )
+
+    # --- Sell vs. Store Decision (uses the Mandi Price shown above) ---
+    st.markdown("---")
+    st.markdown("### ⚖️ Sell vs. Store Decision")
+    fin = evaluate_sell_vs_store(
+        quantity_kg=quantity_kg,
+        loss_kg=loss_kg,
+        modal_price_per_quintal=modal_p,
+        storage_type=storage_type,
+        storage_days=storage_days,
+        expected_price_change_pct=expected_change,
+    )
+
+    d1, d2, d3 = st.columns(3)
+    d1.metric("💵 Sell Today Value", f"₹{fin['sell_now_value']:,.0f}")
+    d2.metric(
+        "🏪 Store & Sell Later",
+        f"₹{fin['store_later_value']:,.0f}",
+        delta=f"₹{fin['net_diff']:+,.0f}",
+    )
+    d3.metric(
+        "💸 Spoilage + Storage Cost",
+        f"₹{fin['loss_value'] + fin['storage_cost']:,.0f}",
+    )
+
+    if fin["decision"] == "SELL NOW":
+        st.error(
+            f"📌 **Recommendation: SELL NOW** — Storing for {storage_days} days is projected to lose "
+            f"**₹{abs(fin['net_diff']):,.0f}** after accounting for {loss_kg} kg spoilage and ₹{fin['storage_cost']:,.0f} storage cost."
+        )
+    else:
+        st.success(
+            f"📌 **Recommendation: STORE** — Storing for {storage_days} days in {storage_type} could earn "
+            f"**₹{fin['net_diff']:,.0f} more** if the price rises by {expected_change:+.0f}%."
+        )
 
     factors = explain_single_prediction(X_scaled, explainer, feature_cols)
     advice_keys = get_preventive_actions(raw_input, factors, loss_pct)
