@@ -1,0 +1,171 @@
+import json
+import os
+import sys
+import numpy as np
+import pandas as pd
+import streamlit as st
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+
+from src.explainability.shap_explainer import explain_single_prediction, load_explainer
+from src.recommendations.advisor import get_preventive_actions
+from src.utils.location_translator import translate_location_list
+from src.utils.theme import apply_theme
+from src.utils.voice_helper import text_to_speech_bytes
+from src.utils.weather_api import LOCATIONS, get_live_weather
+
+st.set_page_config(page_title="Predict Loss | AgriWaste AI", page_icon="🔮", layout="wide")
+apply_theme()
+
+with open("src/i18n/translations.json", "r", encoding="utf-8") as f:
+    TRANSLATIONS = json.load(f)
+
+qp = st.query_params
+if "lang" in qp and qp["lang"] in TRANSLATIONS:
+    st.session_state["lang"] = qp["lang"]
+elif "lang" not in st.session_state:
+    st.session_state["lang"] = "en"
+
+lang = st.session_state["lang"]
+t = TRANSLATIONS[lang]
+
+BACK_LABEL = {
+    "en": "← Dashboard",
+    "te": "← డ్యాష్‌బోర్డ్",
+    "hi": "← डैशबोर्ड",
+    "kn": "← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+    "ta": "← டாஷ்போರ್ಡ್",
+}
+
+if st.button(BACK_LABEL[lang]):
+    st.session_state["started"] = True
+    st.switch_page("Main.py")
+
+st.title(f"🔮 {t['predict_btn']}")
+
+CROP_ICONS = {
+    "Tomato": "🍅", "Onion": "🧅", "Potato": "🥔", "Banana": "🍌", "Mango": "🥭",
+    "Grapes": "🍇", "Apple": "🍎", "Chilli": "🌶️", "Brinjal": "🍆", "Cabbage": "🥬",
+    "Carrot": "🥕", "Rice": "🌾", "Wheat": "🌿", "Groundnut": "🥜", "Cotton": "☁️",
+}
+STORAGE_ICONS = {"Open": "☀️", "Ventilated": "🌬️", "Cold Storage": "❄️"}
+PACK_ICONS = {"Sacks": "🛍️", "Bamboo Basket": "🧺", "Plastic Crate": "📦"}
+
+localized_feature_labels = {
+    "crop_type": t["crop_type"],
+    "storage_type": t["storage_type"],
+    "packaging_type": t["packaging_type"],
+    "temperature_c": t["temperature_c"],
+    "humidity_pct": t["humidity_pct"],
+    "moisture_pct": t["moisture_pct"],
+    "storage_days": t["storage_days"],
+    "transport_hours": t["transport_hours"],
+    "quantity_kg": t["quantity_kg"],
+}
+
+st.markdown(f"### 🌦️ {t['state_label']} & {t['district_label']}")
+state_names = list(LOCATIONS.keys())
+state_display = translate_location_list(state_names, lang)
+
+wcol1, wcol2, wcol3 = st.columns([2, 2, 1.2])
+with wcol1:
+    state = st.selectbox(t["state_label"], state_names, format_func=lambda x: state_display.get(x, x))
+with wcol2:
+    district_names = LOCATIONS[state]
+    district_display = translate_location_list(district_names, lang)
+    district = st.selectbox(t["district_label"], district_names, format_func=lambda x: district_display.get(x, x))
+with wcol3:
+    st.write("")
+    st.write("")
+    if st.button(f"📡 {t['fetch_weather']}", use_container_width=True):
+        temp, hum, ok = get_live_weather(state, district)
+        st.session_state["live_temp"] = temp
+        st.session_state["live_hum"] = hum
+        shown_district = district_display.get(district, district)
+        if ok:
+            st.success(f"{shown_district}: {temp}°C | {hum}%")
+        else:
+            st.warning("Using default values (offline mode)")
+
+st.markdown("---")
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    crop_type = st.selectbox(f"🌱 {t['crop_type']}", list(CROP_ICONS.keys()), format_func=lambda x: f"{CROP_ICONS[x]} {t['crops'][x]}")
+    temperature_c = st.slider(f"🌡️ {t['temperature_c']}", 5.0, 45.0, float(st.session_state.get("live_temp", 28.0)), 0.5)
+    storage_days = st.slider(f"📅 {t['storage_days']}", 1, 30, 7)
+
+with c2:
+    storage_type = st.selectbox(f"🏚️ {t['storage_type']}", list(STORAGE_ICONS.keys()), format_func=lambda x: f"{STORAGE_ICONS[x]} {t['storage'][x]}")
+    humidity_pct = st.slider(f"💧 {t['humidity_pct']}", 20.0, 95.0, float(st.session_state.get("live_hum", 65.0)), 1.0)
+    transport_hours = st.slider(f"🚚 {t['transport_hours']}", 1.0, 48.0, 10.0, 0.5)
+
+with c3:
+    packaging_type = st.selectbox(f"📦 {t['packaging_type']}", list(PACK_ICONS.keys()), format_func=lambda x: f"{PACK_ICONS[x]} {t['packaging'][x]}")
+    moisture_pct = st.slider(f"💦 {t['moisture_pct']}", 8.0, 28.0, 16.0, 0.5)
+    quantity_kg = st.number_input(f"⚖️ {t['quantity_kg']}", min_value=50, max_value=5000, value=500, step=50)
+
+st.write("")
+if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True):
+    model, prep, explainer = load_explainer()
+    encoders = prep["encoders"]
+    scaler = prep["scaler"]
+    feature_cols = prep["feature_cols"]
+
+    raw_input = {
+        "crop_type": crop_type, "storage_type": storage_type, "packaging_type": packaging_type,
+        "temperature_c": temperature_c, "humidity_pct": humidity_pct, "moisture_pct": moisture_pct,
+        "storage_days": storage_days, "transport_hours": transport_hours, "quantity_kg": quantity_kg,
+    }
+
+    encoded = dict(raw_input)
+    for col in ["crop_type", "storage_type", "packaging_type"]:
+        encoded[col] = int(encoders[col].transform([encoded[col]])[0])
+
+    df_in = pd.DataFrame([encoded])[feature_cols]
+    X_scaled = scaler.transform(df_in)
+
+    loss_pct = float(np.clip(model.predict(X_scaled)[0], 1.0, 65.0))
+    loss_kg = round((loss_pct / 100.0) * quantity_kg, 1)
+
+    if loss_pct < 15:
+        risk_text, risk_color = f"🟢 {t['risk_low']}", "#2E7D32"
+    elif loss_pct < 30:
+        risk_text, risk_color = f"🟡 {t['risk_med']}", "#F9A825"
+    else:
+        risk_text, risk_color = f"🔴 {t['risk_high']}", "#C62828"
+
+    st.markdown("---")
+    r1, r2, r3 = st.columns(3)
+    r1.metric(t["predicted_loss"], f"{loss_pct:.1f}%")
+    r2.metric(t["loss_qty"], f"{loss_kg} kg")
+    r3.markdown(
+        f"<div style='padding:14px; border-radius:10px; background:{risk_color}; color:white; text-align:center;'>"
+        f"<b>{t['risk_level']}</b><br><span style='font-size:24px;'>{risk_text}</span></div>",
+        unsafe_allow_html=True,
+    )
+
+    factors = explain_single_prediction(X_scaled, explainer, feature_cols)
+    advice_keys = get_preventive_actions(raw_input, factors, loss_pct)
+
+    st.markdown(f"### 🔍 {t['why_title']}")
+    top_3 = [f for f in factors[:3] if f["impact"] > 0]
+    if top_3:
+        for f in top_3:
+            label = localized_feature_labels.get(f["feature"], f["label"])
+            st.write(f"- **{label}** (+{f['impact']:.1f}%)")
+    else:
+        st.write(f"- {t['advice']['risk_low_ok']}")
+
+    st.markdown(f"### 💡 {t['advice_title']}")
+    spoken_lines = [f"{t['predicted_loss']}: {loss_pct:.1f}%. {t['loss_qty']}: {loss_kg} kg."]
+    for key in advice_keys:
+        msg = t["advice"][key]
+        st.success(f"👉 {msg}")
+        spoken_lines.append(msg)
+
+    audio_text = " ".join(spoken_lines)
+    audio_bytes = text_to_speech_bytes(audio_text, lang_code=lang)
+    if audio_bytes:
+        st.markdown(f"### 🔊 {t['listen_btn']}")
+        st.audio(audio_bytes, format="audio/mp3")

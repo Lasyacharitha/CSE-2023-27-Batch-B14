@@ -1,0 +1,36 @@
+[
+  {
+    "model": "Random Forest",
+    "task": "regression",
+    "mae": 6.5792,
+    "rmse": 8.6279,
+    "r2": 0.7023,
+    "inference_time_ms": 57.7674
+  },
+  {
+    "model": "XGBoost",
+    "task": "regression",
+    "mae": 4.4345,
+    "rmse": 5.8006,
+    "r2": 0.8654,
+    "inference_time_ms": 2.8445
+  },
+  {
+    "model": "Random Forest",
+    "task": "classification",
+    "accuracy": 0.7458,
+    "precision": 0.7437,
+    "recall": 0.7458,
+    "f1_score": 0.7442,
+    "inference_time_ms": 56.1415
+  },
+  {
+    "model": "XGBoost",
+    "task": "classification",
+    "accuracy": 0.8083,
+    "precision": 0.805,
+    "recall": 0.8083,
+    "f1_score": 0.8054,
+    "inference_time_ms": 2.1832
+  }
+]

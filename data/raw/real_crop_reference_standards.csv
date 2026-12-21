@@ -1,0 +1,16 @@
+crop_type,category,optimal_temp_c,optimal_humidity_pct,shelf_life_ambient_days,shelf_life_cold_days,icar_baseline_loss_pct,perishability_sensitivity
+Tomato,Vegetable,12.0,88.0,5,21,12.4,1.35
+Onion,Vegetable,2.0,68.0,45,180,8.2,0.65
+Potato,Vegetable,6.0,90.0,30,150,7.3,0.7
+Banana,Fruit,13.5,90.0,6,20,7.8,1.25
+Mango,Fruit,13.0,88.0,7,21,9.2,1.2
+Grapes,Fruit,1.0,90.0,4,30,8.6,1.4
+Apple,Fruit,1.5,90.0,20,180,10.4,0.85
+Chilli,Spice/Veg,10.0,70.0,14,45,6.5,0.9
+Brinjal,Vegetable,10.5,90.0,4,14,9.5,1.2
+Cabbage,Vegetable,1.0,95.0,7,60,9.4,1.15
+Carrot,Vegetable,1.0,95.0,8,90,7.0,1.0
+Rice,Cereal,20.0,60.0,180,365,5.5,0.4
+Wheat,Cereal,20.0,60.0,180,365,4.9,0.4
+Groundnut,Oilseed,10.0,65.0,120,300,6.0,0.5
+Cotton,Fiber,22.0,55.0,240,365,3.8,0.35
