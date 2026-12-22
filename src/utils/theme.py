@@ -15,88 +15,80 @@ def apply_theme(bg_image_path: str = "assets/dashboard_bg.jpg"):
 
     if img_b64:
         bg_css = f"""
-        .stApp {{
-            background-image:
-                linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.18) 55%, rgba(10,55,20,0.45) 100%),
-                url("data:image/jpeg;base64,{img_b64}");
-            background-size: cover !important;
-            background-position: center !important;
-            background-attachment: fixed !important;
-        }}
+        background:
+            linear-gradient(rgba(241, 248, 233, 0.88), rgba(255, 253, 231, 0.88)),
+            url("data:image/jpeg;base64,{img_b64}") center/cover no-repeat fixed !important;
         """
     else:
         bg_css = """
-        .stApp {
-            background:
-                radial-gradient(circle at 12% 20%, rgba(165, 214, 167, 0.55) 0%, transparent 40%),
-                radial-gradient(circle at 88% 12%, rgba(255, 245, 157, 0.50) 0%, transparent 38%),
-                linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 50%, #DCEDC8 100%) !important;
-            background-attachment: fixed !important;
-        }
+        background: linear-gradient(135deg, #f1f8e9 0%, #fffde7 100%) !important;
         """
 
     st.markdown(
         f"""
         <style>
-        /* Hide default Streamlit sidebar & header bar */
-        [data-testid="stSidebar"] {{display: none !important;}}
-        [data-testid="collapsedControl"] {{display: none !important;}}
-        header[data-testid="stHeader"] {{background: transparent !important;}}
-
-        {bg_css}
-
-        /* Frosted glass card containers */
-        div[data-testid="stVerticalBlockBorderWrapper"] {{
-            background: rgba(255, 255, 255, 0.84) !important;
-            backdrop-filter: blur(14px) !important;
-            -webkit-backdrop-filter: blur(14px) !important;
-            border: 1.5px solid rgba(46, 125, 50, 0.25) !important;
-            border-radius: 22px !important;
-            padding: 18px 22px !important;
-            box-shadow: 0 10px 30px rgba(0, 45, 15, 0.14) !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-        }}
-        div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
-            transform: translateY(-4px) !important;
-            box-shadow: 0 14px 36px rgba(0, 45, 15, 0.22) !important;
-            border-color: rgba(27, 94, 32, 0.50) !important;
+        /* Force consistent light agricultural background */
+        .stApp {{
+            {bg_css}
+            color: #1b2e1e !important;
         }}
 
-        /* Pill primary buttons (emerald gradient like reference) */
-        button[kind="primary"] {{
-            background: linear-gradient(90deg, #1B5E20 0%, #2E7D32 100%) !important;
-            color: #FFFFFF !important;
-            border: none !important;
-            border-radius: 999px !important;
-            font-weight: 700 !important;
-            font-size: 16px !important;
-            padding: 10px 24px !important;
-            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.30) !important;
-        }}
-        button[kind="primary"]:hover {{
-            background: linear-gradient(90deg, #144917 0%, #1B5E20 100%) !important;
-            transform: translateY(-1px) !important;
+        /* Force dark, full-opacity text everywhere (fixes Dark Mode fade) */
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+        .stApp p, .stApp span, .stApp label, .stApp li, .stApp small,
+        [data-testid="stMarkdownContainer"] *,
+        [data-testid="stCaptionContainer"] *,
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricLabel"] {{
+            color: #1b2e1e !important;
+            opacity: 1 !important;
         }}
 
-        /* Pill secondary buttons (outlined white frosted) */
-        button[kind="secondary"] {{
-            background: rgba(255, 255, 255, 0.90) !important;
-            color: #1B5E20 !important;
-            border: 1.5px solid #2E7D32 !important;
-            border-radius: 999px !important;
-            font-weight: 700 !important;
-            font-size: 15px !important;
+        /* Ensure bordered dashboard cards have white bg and crisp dark text */
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+            background-color: #ffffff !important;
+            border: 1px solid #c8e6c9 !important;
+            border-radius: 12px !important;
         }}
-        button[kind="secondary"]:hover {{
-            background: #E8F5E9 !important;
+        [data-testid="stVerticalBlockBorderWrapper"] * {{
+            color: #1b2e1e !important;
+            opacity: 1 !important;
         }}
 
-        /* Clean radio buttons inside language card */
-        div[data-testid="stRadio"] label {{
-            font-size: 18px !important;
-            font-weight: 600 !important;
-            color: #1B3B1E !important;
-            padding: 4px 0 !important;
+        /* Keep sidebar legible */
+        [data-testid="stSidebar"] {{
+            background-color: #e8f5e9 !important;
+        }}
+        [data-testid="stSidebar"] * {{
+            color: #1b2e1e !important;
+        }}
+
+        /* Keep selectboxes, inputs, and dropdown popovers light with dark text */
+        [data-baseweb="select"] > div,
+        input, textarea,
+        [data-baseweb="popover"],
+        [data-baseweb="popover"] * {{
+            background-color: #ffffff !important;
+            color: #1b2e1e !important;
+        }}
+
+        /* Keep secondary buttons light with dark text */
+        .stButton > button {{
+            background-color: #ffffff !important;
+            color: #1b2e1e !important;
+            border: 1px solid #c8e6c9 !important;
+        }}
+
+        /* Preserve white text inside Primary green button & colored Risk banners */
+        .stButton > button[kind="primary"] {{
+            background-color: #2e7d32 !important;
+            border-color: #2e7d32 !important;
+        }}
+        .stButton > button[kind="primary"] *,
+        div[style*="background:#2E7D32"] *,
+        div[style*="background:#F9A825"] *,
+        div[style*="background:#C62828"] * {{
+            color: #ffffff !important;
         }}
         </style>
         """,

@@ -9,6 +9,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".
 
 from src.explainability.shap_explainer import explain_single_prediction, load_explainer
 from src.recommendations.advisor import get_preventive_actions
+from src.utils.crop_scoring import compute_adaptive_crop_score
 from src.utils.location_translator import translate_location_list
 from src.utils.mandi_api import evaluate_sell_vs_store, get_mandi_price
 from src.utils.theme import apply_theme
@@ -40,7 +41,7 @@ BACK_LABEL = {
 
 if st.button(BACK_LABEL[lang]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
 st.title(f"🔮 {t['predict_btn']}")
 
@@ -146,7 +147,12 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
     df_in = pd.DataFrame([encoded])[feature_cols]
     X_scaled = scaler.transform(df_in)
 
-    loss_pct = float(np.clip(model.predict(X_scaled)[0], 1.0, 65.0))
+    raw_ml_loss_pct = float(np.clip(model.predict(X_scaled)[0], 1.0, 65.0))
+    factors = explain_single_prediction(X_scaled, explainer, feature_cols)
+    adaptive = compute_adaptive_crop_score(raw_input, factors, ml_loss_pct=raw_ml_loss_pct)
+
+    # Use the crop-aware adaptive loss as the REAL predicted loss & risk
+    loss_pct = adaptive["adaptive_loss_pct"]
     loss_kg = round((loss_pct / 100.0) * quantity_kg, 1)
 
     if loss_pct < 15:
@@ -166,7 +172,11 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
         unsafe_allow_html=True,
     )
 
-    # --- Sell vs. Store Decision (uses the Mandi Price shown above) ---
+    # Show real agronomic warnings (e.g., Onion rooting/sprouting in Cold Storage)
+    for w in adaptive["warnings"]:
+        st.warning(w)
+
+    # --- Sell vs. Store Decision (uses the Mandi Price shown above & adaptive loss_kg) ---
     st.markdown("---")
     st.markdown("### ⚖️ Sell vs. Store Decision")
     fin = evaluate_sell_vs_store(
@@ -201,7 +211,20 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
             f"**₹{fin['net_diff']:,.0f} more** if the price rises by {expected_change:+.0f}%."
         )
 
-    factors = explain_single_prediction(X_scaled, explainer, feature_cols)
+    # --- Crop-Adaptive Baseline & Multipliers Breakdown ---
+    st.markdown("---")
+    st.markdown(f"### 🧬 Crop-Adaptive Score ({t['crops'][crop_type]})")
+    ac1, ac2, ac3, ac4 = st.columns(4)
+    ac1.metric("Baseline Loss", f"{adaptive['baseline_loss_pct']:.1f}%")
+    ac2.metric(
+        "Adaptive Loss",
+        f"{adaptive['adaptive_loss_pct']:.1f}%",
+        delta=f"{adaptive['adaptive_loss_pct'] - adaptive['baseline_loss_pct']:+.1f}%",
+    )
+    for col, item in zip([ac3, ac4], adaptive["factors"][:2]):
+        label = localized_feature_labels.get(item["feature"], item["feature"])
+        col.metric(f"{label} Multiplier", f"{item['multiplier']:.2f}×")
+
     advice_keys = get_preventive_actions(raw_input, factors, loss_pct)
 
     st.markdown(f"### 🔍 {t['why_title']}")
