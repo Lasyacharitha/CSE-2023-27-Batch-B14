@@ -37,7 +37,7 @@ BACK_LABEL = {
 
 if st.button(BACK_LABEL[lang]):
     st.session_state["started"] = True
-    st.switch_page("Main.py")
+    st.switch_page("main.py")
 
 st.title("📊 SHAP Explainable AI Insights")
 st.write("Select a crop to see its unique, crop-specific SHAP feature importance and adaptive storage multipliers.")
