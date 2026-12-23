@@ -27,13 +27,21 @@ def apply_theme(bg_image_path: str = "assets/dashboard_bg.jpg"):
     st.markdown(
         f"""
         <style>
+        /* Completely hide Streamlit sidebar & collapse toggle */
+        [data-testid="stSidebar"],
+        [data-testid="stSidebarNav"],
+        [data-testid="collapsedControl"],
+        section[data-testid="stSidebar"] {{
+            display: none !important;
+        }}
+
         /* Force consistent light agricultural background */
         .stApp {{
             {bg_css}
             color: #1b2e1e !important;
         }}
 
-        /* Force dark, full-opacity text everywhere (fixes Dark Mode fade) */
+        /* Force dark, full-opacity text everywhere */
         .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
         .stApp p, .stApp span, .stApp label, .stApp li, .stApp small,
         [data-testid="stMarkdownContainer"] *,
@@ -44,7 +52,7 @@ def apply_theme(bg_image_path: str = "assets/dashboard_bg.jpg"):
             opacity: 1 !important;
         }}
 
-        /* Ensure bordered dashboard cards have white bg and crisp dark text */
+        /* Bordered cards */
         [data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: #ffffff !important;
             border: 1px solid #c8e6c9 !important;
@@ -55,15 +63,7 @@ def apply_theme(bg_image_path: str = "assets/dashboard_bg.jpg"):
             opacity: 1 !important;
         }}
 
-        /* Keep sidebar legible */
-        [data-testid="stSidebar"] {{
-            background-color: #e8f5e9 !important;
-        }}
-        [data-testid="stSidebar"] * {{
-            color: #1b2e1e !important;
-        }}
-
-        /* Keep selectboxes, inputs, and dropdown popovers light with dark text */
+        /* Selectboxes, inputs & dropdown popovers */
         [data-baseweb="select"] > div,
         input, textarea,
         [data-baseweb="popover"],
@@ -72,14 +72,14 @@ def apply_theme(bg_image_path: str = "assets/dashboard_bg.jpg"):
             color: #1b2e1e !important;
         }}
 
-        /* Keep secondary buttons light with dark text */
+        /* Secondary buttons */
         .stButton > button {{
             background-color: #ffffff !important;
             color: #1b2e1e !important;
             border: 1px solid #c8e6c9 !important;
         }}
 
-        /* Preserve white text inside Primary green button & colored Risk banners */
+        /* Primary green button & colored risk banners */
         .stButton > button[kind="primary"] {{
             background-color: #2e7d32 !important;
             border-color: #2e7d32 !important;

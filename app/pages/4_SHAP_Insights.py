@@ -9,11 +9,14 @@ import streamlit as st
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from src.explainability.shap_explainer import load_explainer
+from src.i18n.ui_text import get_ui
 from src.utils.crop_scoring import CROP_PROFILES
+from src.utils.session_defaults import init_shared_state
 from src.utils.theme import apply_theme
 
 st.set_page_config(page_title="SHAP Insights | AgriWaste AI", page_icon="📊", layout="wide")
 apply_theme()
+init_shared_state()
 
 with open("src/i18n/translations.json", "r", encoding="utf-8") as f:
     TRANSLATIONS = json.load(f)
@@ -26,30 +29,26 @@ elif "lang" not in st.session_state:
 
 lang = st.session_state["lang"]
 t = TRANSLATIONS[lang]
+ui = get_ui(lang)
 
-BACK_LABEL = {
-    "en": "← Dashboard",
-    "te": "← డ్యాష్‌బోర్డ్",
-    "hi": "← डैशबोर्ड",
-    "kn": "← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
-    "ta": "← டாஷ்போರ್ಡ್",
-}
-
-if st.button(BACK_LABEL[lang]):
+if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
-st.title("📊 SHAP Explainable AI Insights")
-st.write("Select a crop to see its unique, crop-specific SHAP feature importance and adaptive storage multipliers.")
+st.title(f"📊 {ui['shap_title']}")
+st.write(ui["shap_sub"])
 st.markdown("---")
 
-crop_list = list(CROP_PROFILES.keys())
-selected_crop = st.selectbox(
-    f"🌱 {t['crop_type']}",
-    crop_list,
-    format_func=lambda x: f"{t['crops'].get(x, x)}",
-)
+# Read persistent crop & quantity chosen on Dashboard
+selected_crop = st.session_state["crop_type"]
+quantity_kg = st.session_state["quantity_kg"]
 profile = CROP_PROFILES[selected_crop]
+
+st.info(
+    f"**{ui['selected_crop']}:** {t['crops'].get(selected_crop, selected_crop)} &nbsp;|&nbsp; "
+    f"**{ui['harvest_qty']}:** {quantity_kg:,} kg  \n"
+    f"*({ui['change_hint']})*"
+)
 
 localized_feature_labels = {
     "crop_type": t["crop_type"],
@@ -66,16 +65,11 @@ localized_feature_labels = {
 
 @st.cache_data(show_spinner=False)
 def compute_crop_shap_scores(crop_name: str):
-    """
-    Computes real Mean |SHAP| impact (%) for a specific crop using the trained model
-    and a representative batch of samples for that crop.
-    """
     model, prep, explainer = load_explainer()
     encoders = prep["encoders"]
     scaler = prep["scaler"]
     feature_cols = prep["feature_cols"]
 
-    # Build a synthetic/grid batch across realistic conditions for THIS specific crop
     rng = np.random.default_rng(abs(hash(crop_name)) % (2**32))
     n_samples = 60
     rows = []
@@ -113,12 +107,11 @@ def compute_crop_shap_scores(crop_name: str):
     return results
 
 
-# Top summary metrics for the selected crop
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("Baseline Loss", f"{profile['baseline_loss_pct']:.1f}%")
-m2.metric("Ideal Temp", f"{profile['ideal_temp'][0]}–{profile['ideal_temp'][1]}°C")
-m3.metric("Ideal Humidity", f"{profile['ideal_humidity'][0]}–{profile['ideal_humidity'][1]}%")
-m4.metric("Cold Storage Multiplier", f"{profile['storage_mult']['Cold Storage']:.2f}×")
+m1.metric(ui["baseline_loss"], f"{profile['baseline_loss_pct']:.1f}%")
+m2.metric(ui["ideal_temp"], f"{profile['ideal_temp'][0]}–{profile['ideal_temp'][1]}°C")
+m3.metric(ui["ideal_hum"], f"{profile['ideal_humidity'][0]}–{profile['ideal_humidity'][1]}%")
+m4.metric(ui["cold_mult"], f"{profile['storage_mult']['Cold Storage']:.2f}×")
 
 try:
     raw_shap = compute_crop_shap_scores(selected_crop)
@@ -127,7 +120,6 @@ try:
     df = pd.DataFrame(raw_shap)[["Feature", "Mean |SHAP| Impact (%)"]]
     source_note = f"Computed live via TreeSHAP across 60 varied storage/weather scenarios for **{selected_crop}**."
 except Exception as e:
-    # Fallback: strongly differentiated per-crop profile weights if explainer fails to load
     cold_sens = abs(1.0 - profile["storage_mult"]["Cold Storage"]) * 12
     open_sens = abs(profile["storage_mult"]["Open"] - 1.0) * 12
     hum_mid = sum(profile["ideal_humidity"]) / 2.0
@@ -161,7 +153,7 @@ fig = px.bar(
 st.plotly_chart(fig, use_container_width=True)
 st.caption(source_note)
 
-st.subheader("Storage Multiplier Comparison")
+st.subheader(ui["storage_mult_title"])
 mult_df = pd.DataFrame(
     [{"Storage Type": k, "Risk Multiplier (×)": v} for k, v in profile["storage_mult"].items()]
 )

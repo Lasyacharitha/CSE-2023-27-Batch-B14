@@ -8,16 +8,19 @@ import streamlit as st
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from src.explainability.shap_explainer import explain_single_prediction, load_explainer
+from src.i18n.ui_text import get_ui
 from src.recommendations.advisor import get_preventive_actions
 from src.utils.crop_scoring import compute_adaptive_crop_score
 from src.utils.location_translator import translate_location_list
 from src.utils.mandi_api import evaluate_sell_vs_store, get_mandi_price
+from src.utils.session_defaults import init_shared_state
 from src.utils.theme import apply_theme
 from src.utils.voice_helper import text_to_speech_bytes
 from src.utils.weather_api import LOCATIONS, get_live_weather
 
 st.set_page_config(page_title="Predict Loss | AgriWaste AI", page_icon="🔮", layout="wide")
 apply_theme()
+init_shared_state()
 
 with open("src/i18n/translations.json", "r", encoding="utf-8") as f:
     TRANSLATIONS = json.load(f)
@@ -30,18 +33,11 @@ elif "lang" not in st.session_state:
 
 lang = st.session_state["lang"]
 t = TRANSLATIONS[lang]
+ui = get_ui(lang)
 
-BACK_LABEL = {
-    "en": "← Dashboard",
-    "te": "← డ్యాష్‌బోర్డ్",
-    "hi": "← डैशबोर्ड",
-    "kn": "← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
-    "ta": "← டாஷ்போர்டு",
-}
-
-if st.button(BACK_LABEL[lang]):
+if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
 st.title(f"🔮 {t['predict_btn']}")
 
@@ -64,6 +60,16 @@ localized_feature_labels = {
     "transport_hours": t["transport_hours"],
     "quantity_kg": t["quantity_kg"],
 }
+
+# Read persistent crop & quantity chosen on Dashboard
+crop_type = st.session_state["crop_type"]
+quantity_kg = st.session_state["quantity_kg"]
+
+st.info(
+    f"**{ui['selected_crop']}:** {CROP_ICONS[crop_type]} {t['crops'][crop_type]} &nbsp;|&nbsp; "
+    f"**{ui['harvest_qty']}:** {quantity_kg:,} kg  \n"
+    f"*({ui['change_hint']})*"
+)
 
 st.markdown(f"### 🌦️ {t['state_label']} & {t['district_label']}")
 state_names = list(LOCATIONS.keys())
@@ -91,40 +97,64 @@ with wcol3:
 
 st.markdown("---")
 
+storage_list = list(STORAGE_ICONS.keys())
+pack_list = list(PACK_ICONS.keys())
+
 c1, c2, c3 = st.columns(3)
 with c1:
-    crop_type = st.selectbox(f"🌱 {t['crop_type']}", list(CROP_ICONS.keys()), format_func=lambda x: f"{CROP_ICONS[x]} {t['crops'][x]}")
-    temperature_c = st.slider(f"🌡️ {t['temperature_c']}", 5.0, 45.0, float(st.session_state.get("live_temp", 28.0)), 0.5)
-    storage_days = st.slider(f"📅 {t['storage_days']}", 1, 30, 7)
+    storage_type = st.selectbox(
+        f"🏚️ {t['storage_type']}",
+        storage_list,
+        index=storage_list.index(st.session_state["storage_type"]),
+        format_func=lambda x: f"{STORAGE_ICONS[x]} {t['storage'][x]}",
+    )
+    st.session_state["storage_type"] = storage_type
+    temperature_c = st.slider(
+        f"🌡️ {t['temperature_c']}",
+        5.0,
+        45.0,
+        float(st.session_state.get("live_temp", 28.0)),
+        0.5,
+    )
 
 with c2:
-    storage_type = st.selectbox(f"🏚️ {t['storage_type']}", list(STORAGE_ICONS.keys()), format_func=lambda x: f"{STORAGE_ICONS[x]} {t['storage'][x]}")
-    humidity_pct = st.slider(f"💧 {t['humidity_pct']}", 20.0, 95.0, float(st.session_state.get("live_hum", 65.0)), 1.0)
-    transport_hours = st.slider(f"🚚 {t['transport_hours']}", 1.0, 48.0, 10.0, 0.5)
+    packaging_type = st.selectbox(
+        f"📦 {t['packaging_type']}",
+        pack_list,
+        index=pack_list.index(st.session_state["packaging_type"]),
+        format_func=lambda x: f"{PACK_ICONS[x]} {t['packaging'][x]}",
+    )
+    st.session_state["packaging_type"] = packaging_type
+    humidity_pct = st.slider(
+        f"💧 {t['humidity_pct']}",
+        20.0,
+        95.0,
+        float(st.session_state.get("live_hum", 65.0)),
+        1.0,
+    )
 
 with c3:
-    packaging_type = st.selectbox(f"📦 {t['packaging_type']}", list(PACK_ICONS.keys()), format_func=lambda x: f"{PACK_ICONS[x]} {t['packaging'][x]}")
     moisture_pct = st.slider(f"💦 {t['moisture_pct']}", 8.0, 28.0, 16.0, 0.5)
-    quantity_kg = st.number_input(f"⚖️ {t['quantity_kg']}", min_value=50, max_value=5000, value=500, step=50)
+    storage_days = st.slider(f"📅 {t['storage_days']}", 1, 30, 7)
+    transport_hours = st.slider(f"🚚 {t['transport_hours']}", 1.0, 48.0, 10.0, 0.5)
 
 st.markdown("---")
 
-# --- LIVE / REFERENCE MANDI PRICE (Always visible above the Predict button) ---
-st.markdown("### 💰 Current Mandi Price")
+# --- LIVE / REFERENCE MANDI PRICE ---
+st.markdown(f"### 💰 {ui['mandi_title']}")
 min_p, max_p, modal_p, price_source = get_mandi_price(state, district, crop_type)
 st.caption(f"Source: {price_source} — Prices in ₹ per Quintal (100 kg)")
 
 mp1, mp2, mp3, mp4 = st.columns(4)
-mp1.metric("Min Price", f"₹{min_p:,.0f}/q")
-mp2.metric("Modal Price", f"₹{modal_p:,.0f}/q")
-mp3.metric("Max Price", f"₹{max_p:,.0f}/q")
+mp1.metric(ui["min_price"], f"₹{min_p:,.0f}/q")
+mp2.metric(ui["modal_price"], f"₹{modal_p:,.0f}/q")
+mp3.metric(ui["max_price"], f"₹{max_p:,.0f}/q")
 expected_change = mp4.number_input(
-    "Expected Price Change (%)",
+    ui["exp_change"],
     min_value=-30.0,
     max_value=50.0,
     value=5.0,
     step=1.0,
-    help="Estimated % change in mandi price if you store and sell later.",
 )
 
 st.write("")
@@ -135,9 +165,15 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
     feature_cols = prep["feature_cols"]
 
     raw_input = {
-        "crop_type": crop_type, "storage_type": storage_type, "packaging_type": packaging_type,
-        "temperature_c": temperature_c, "humidity_pct": humidity_pct, "moisture_pct": moisture_pct,
-        "storage_days": storage_days, "transport_hours": transport_hours, "quantity_kg": quantity_kg,
+        "crop_type": crop_type,
+        "storage_type": storage_type,
+        "packaging_type": packaging_type,
+        "temperature_c": temperature_c,
+        "humidity_pct": humidity_pct,
+        "moisture_pct": moisture_pct,
+        "storage_days": storage_days,
+        "transport_hours": transport_hours,
+        "quantity_kg": quantity_kg,
     }
 
     encoded = dict(raw_input)
@@ -151,7 +187,6 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
     factors = explain_single_prediction(X_scaled, explainer, feature_cols)
     adaptive = compute_adaptive_crop_score(raw_input, factors, ml_loss_pct=raw_ml_loss_pct)
 
-    # Use the crop-aware adaptive loss as the REAL predicted loss & risk
     loss_pct = adaptive["adaptive_loss_pct"]
     loss_kg = round((loss_pct / 100.0) * quantity_kg, 1)
 
@@ -172,13 +207,11 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
         unsafe_allow_html=True,
     )
 
-    # Show real agronomic warnings (e.g., Onion rooting/sprouting in Cold Storage)
     for w in adaptive["warnings"]:
         st.warning(w)
 
-    # --- Sell vs. Store Decision (uses the Mandi Price shown above & adaptive loss_kg) ---
     st.markdown("---")
-    st.markdown("### ⚖️ Sell vs. Store Decision")
+    st.markdown(f"### ⚖️ {ui['sell_vs_store']}")
     fin = evaluate_sell_vs_store(
         quantity_kg=quantity_kg,
         loss_kg=loss_kg,
@@ -189,14 +222,14 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
     )
 
     d1, d2, d3 = st.columns(3)
-    d1.metric("💵 Sell Today Value", f"₹{fin['sell_now_value']:,.0f}")
+    d1.metric(f"💵 {ui['sell_today']}", f"₹{fin['sell_now_value']:,.0f}")
     d2.metric(
-        "🏪 Store & Sell Later",
+        f"🏪 {ui['store_later']}",
         f"₹{fin['store_later_value']:,.0f}",
         delta=f"₹{fin['net_diff']:+,.0f}",
     )
     d3.metric(
-        "💸 Spoilage + Storage Cost",
+        f"💸 {ui['spoilage_cost']}",
         f"₹{fin['loss_value'] + fin['storage_cost']:,.0f}",
     )
 
@@ -211,13 +244,12 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
             f"**₹{fin['net_diff']:,.0f} more** if the price rises by {expected_change:+.0f}%."
         )
 
-    # --- Crop-Adaptive Baseline & Multipliers Breakdown ---
     st.markdown("---")
-    st.markdown(f"### 🧬 Crop-Adaptive Score ({t['crops'][crop_type]})")
+    st.markdown(f"### 🧬 {ui['adaptive_score']} ({t['crops'][crop_type]})")
     ac1, ac2, ac3, ac4 = st.columns(4)
-    ac1.metric("Baseline Loss", f"{adaptive['baseline_loss_pct']:.1f}%")
+    ac1.metric(ui["baseline_loss"], f"{adaptive['baseline_loss_pct']:.1f}%")
     ac2.metric(
-        "Adaptive Loss",
+        ui["adaptive_loss"],
         f"{adaptive['adaptive_loss_pct']:.1f}%",
         delta=f"{adaptive['adaptive_loss_pct'] - adaptive['baseline_loss_pct']:+.1f}%",
     )

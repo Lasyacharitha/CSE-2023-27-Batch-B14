@@ -11,6 +11,21 @@ from src.utils.theme import apply_theme
 
 st.set_page_config(page_title="Quantum vs Classical Lab | AgriWaste AI", page_icon="⚛️", layout="wide")
 apply_theme()
+from src.i18n.ui_text import get_ui
+from src.utils.session_defaults import init_shared_state
+
+init_shared_state()
+lang = st.session_state.get("lang", "en")
+ui = get_ui(lang)
+
+selected_crop = st.session_state["crop_type"]
+quantity_kg = st.session_state["quantity_kg"]
+
+st.info(
+    f"**{ui['selected_crop']}:** {selected_crop} &nbsp;|&nbsp; "
+    f"**{ui['harvest_qty']}:** {quantity_kg:,} kg  \n"
+    f"*({ui['change_hint']})*"
+)
 
 with open("src/i18n/translations.json", "r", encoding="utf-8") as f:
     TRANSLATIONS = json.load(f)
@@ -22,6 +37,9 @@ elif "lang" not in st.session_state:
     st.session_state["lang"] = "en"
 
 lang = st.session_state["lang"]
+from src.i18n.ui_text import get_ui
+
+ui = get_ui(lang)
 
 BACK_LABEL = {
     "en": "← Dashboard",
@@ -78,7 +96,7 @@ pt = PAGE_TEXT[lang]
 
 if st.button(BACK_LABEL[lang]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
 st.title(pt["title"])
 st.write(pt["subtitle"])
