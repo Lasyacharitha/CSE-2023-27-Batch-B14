@@ -32,7 +32,7 @@ ui = get_ui(lang)
 
 if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("Main.py")
+    st.switch_page("main.py")
 
 st.title(f"🧪 {ui['tool2_t']}")
 st.write(ui["tool2_d"])

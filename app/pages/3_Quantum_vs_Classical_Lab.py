@@ -96,7 +96,7 @@ pt = PAGE_TEXT[lang]
 
 if st.button(BACK_LABEL[lang]):
     st.session_state["started"] = True
-    st.switch_page("Main.py")
+    st.switch_page("main.py")
 
 st.title(pt["title"])
 st.write(pt["subtitle"])
