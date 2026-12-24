@@ -20,7 +20,18 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
-apply_theme()
+
+if "started" not in st.session_state:
+    st.session_state["started"] = False
+if "nav_tab" not in st.session_state:
+    st.session_state["nav_tab"] = "home"
+
+# Show landing_bg.jpg only on the first Landing Page; keep Dashboard light farmer green
+if not st.session_state["started"]:
+    apply_theme("assets/landing_bg.png")
+else:
+    apply_theme("")
+
 init_shared_state()
 
 with open("src/i18n/translations.json", "r", encoding="utf-8") as f:
@@ -40,11 +51,6 @@ if "lang" in qp and qp["lang"] in TRANSLATIONS:
 elif "lang" not in st.session_state:
     st.session_state["lang"] = "en"
 
-if "started" not in st.session_state:
-    st.session_state["started"] = False
-if "nav_tab" not in st.session_state:
-    st.session_state["nav_tab"] = "home"
-
 lang = st.session_state["lang"]
 t = TRANSLATIONS[lang]
 ui = get_ui(lang)
@@ -56,7 +62,7 @@ CROP_ICONS = {
 }
 
 # ==============================================================================
-# VIEW 1: LANDING PAGE (with working, translated top nav buttons + voice)
+# VIEW 1: LANDING PAGE (with landing_bg.jpg, top nav buttons + voice)
 # ==============================================================================
 if not st.session_state["started"]:
     active_tab = st.session_state["nav_tab"]
@@ -217,7 +223,8 @@ else:
         f"{ui['tool1_t']}: {ui['tool1_d']} "
         f"{ui['tool2_t']}: {ui['tool2_d']} "
         f"{ui['tool3_t']}: {ui['tool3_d']} "
-        f"{ui['tool4_t']}: {ui['tool4_d']}"
+        f"{ui['tool4_t']}: {ui['tool4_d']} "
+        f"{ui['tool5_t']}: {ui['tool5_d']}"
     )
     render_page_voice_guide(dash_voice, lang, key_prefix="dashboard")
     st.write("")
