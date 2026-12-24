@@ -34,7 +34,7 @@ ui = get_ui(lang)
 
 if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("Main.py")
+    st.switch_page("main.py")
 
 selected_crop = st.session_state["crop_type"]
 quantity_kg = st.session_state["quantity_kg"]
