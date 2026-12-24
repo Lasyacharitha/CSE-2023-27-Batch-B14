@@ -26,12 +26,7 @@ if "started" not in st.session_state:
 if "nav_tab" not in st.session_state:
     st.session_state["nav_tab"] = "home"
 
-# Show landing_bg.jpg only on the first Landing Page; keep Dashboard light farmer green
-if not st.session_state["started"]:
-    apply_theme("assets/landing_bg.jpg")
-else:
-    apply_theme("")
-
+apply_theme()
 init_shared_state()
 
 with open("src/i18n/translations.json", "r", encoding="utf-8") as f:
@@ -62,7 +57,7 @@ CROP_ICONS = {
 }
 
 # ==============================================================================
-# VIEW 1: LANDING PAGE (with landing_bg.jpg, top nav buttons + voice)
+# VIEW 1: LANDING PAGE (with working, translated top nav buttons + voice)
 # ==============================================================================
 if not st.session_state["started"]:
     active_tab = st.session_state["nav_tab"]
