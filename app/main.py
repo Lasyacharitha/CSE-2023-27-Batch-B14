@@ -282,7 +282,7 @@ else:
     row3_col1, row3_col2 = st.columns([1, 1])
     with row3_col1:
         with st.container(border=True):
-            st.subheader("📈 3-Year Market & Profit Statistics")
-            st.write("View past 3 years and next 3 years price, harvest, loss & profit trends.")
+            st.subheader(f"📈 {ui['tool5_t']}")
+            st.write(ui["tool5_d"])
             if st.button(ui["open_btn"], key="btn_stats", use_container_width=True):
                 st.switch_page("pages/5_Market_Statistics.py")

@@ -241,15 +241,17 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
     )
 
     if fin["decision"] == "SELL NOW":
-        rec_text = (
-            f"Recommendation: SELL NOW. Storing for {storage_days} days is projected to lose "
-            f"{abs(fin['net_diff']):,.0f} rupees after spoilage and storage cost."
+        rec_text = ui["rec_sell_now"].format(
+            days=storage_days,
+            amount=f"{abs(fin['net_diff']):,.0f}",
         )
         st.error(f"📌 **{rec_text}**")
     else:
-        rec_text = (
-            f"Recommendation: STORE. Storing for {storage_days} days in {storage_type} could earn "
-            f"{fin['net_diff']:,.0f} rupees more if the price rises by {expected_change:+.0f} percent."
+        rec_text = ui["rec_store"].format(
+            days=storage_days,
+            storage=t["storage"].get(storage_type, storage_type),
+            amount=f"{fin['net_diff']:,.0f}",
+            pct=f"{expected_change:+.0f}",
         )
         st.success(f"📌 **{rec_text}**")
 
