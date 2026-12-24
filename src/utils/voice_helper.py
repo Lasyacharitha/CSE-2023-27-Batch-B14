@@ -90,11 +90,6 @@ def render_page_voice_guide(
                     )
 
             else:
-<<<<<<< HEAD
-                st.caption(PLAY_HINT.get(lang_code, PLAY_HINT["en"]))
-                
-=======
                 st.caption(
                     PLAY_HINT.get(lang_code, PLAY_HINT["en"])
                 )
->>>>>>> 3600b77 (previous and future statistics)
