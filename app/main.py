@@ -28,7 +28,7 @@ if "nav_tab" not in st.session_state:
 
 # Show landing_bg.jpg only on the first Landing Page; keep Dashboard light farmer green
 if not st.session_state["started"]:
-    apply_theme("assets/landing_bg.png")
+    apply_theme("assets/landing_bg.jpg")
 else:
     apply_theme("")
 

@@ -17,7 +17,7 @@ def _img_to_base64(path: str):
 
 
 def apply_theme(bg_image_path: str = ""):
-    """Applies landing_bg.png if provided, otherwise keeps light farmer green."""
+    """Applies landing_bg.jpg if provided, otherwise keeps light farmer green."""
     img_b64, mime = _img_to_base64(bg_image_path)
 
     if img_b64:
