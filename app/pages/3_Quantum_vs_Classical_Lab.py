@@ -12,6 +12,19 @@ from src.utils.theme import apply_theme
 st.set_page_config(page_title="Quantum vs Classical Lab | AgriWaste AI", page_icon="⚛️", layout="wide")
 apply_theme()
 from src.i18n.ui_text import get_ui
+from src.utils.voice_helper import render_page_voice_guide
+
+lang = st.session_state.get("lang", "en")
+ui = get_ui(lang)
+selected_crop = st.session_state["crop_type"]
+quantity_kg = st.session_state["quantity_kg"]
+
+quantum_voice = (
+    f"{ui['tool3_t']}. {ui['tool3_d']} "
+    f"{ui['selected_crop']}: {selected_crop}. {ui['harvest_qty']}: {quantity_kg} kg."
+)
+render_page_voice_guide(quantum_voice, lang, key_prefix="quantum_lab")
+from src.i18n.ui_text import get_ui
 from src.utils.session_defaults import init_shared_state
 
 init_shared_state()
@@ -96,7 +109,7 @@ pt = PAGE_TEXT[lang]
 
 if st.button(BACK_LABEL[lang]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
 st.title(pt["title"])
 st.write(pt["subtitle"])

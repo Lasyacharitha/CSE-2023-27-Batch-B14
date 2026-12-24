@@ -15,7 +15,7 @@ from src.utils.location_translator import translate_location_list
 from src.utils.mandi_api import evaluate_sell_vs_store, get_mandi_price
 from src.utils.session_defaults import init_shared_state
 from src.utils.theme import apply_theme
-from src.utils.voice_helper import text_to_speech_bytes
+from src.utils.voice_helper import render_page_voice_guide, text_to_speech_bytes
 from src.utils.weather_api import LOCATIONS, get_live_weather
 
 st.set_page_config(page_title="Predict Loss | AgriWaste AI", page_icon="🔮", layout="wide")
@@ -37,7 +37,7 @@ ui = get_ui(lang)
 
 if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
 st.title(f"🔮 {t['predict_btn']}")
 
@@ -61,9 +61,17 @@ localized_feature_labels = {
     "quantity_kg": t["quantity_kg"],
 }
 
-# Read persistent crop & quantity chosen on Dashboard
 crop_type = st.session_state["crop_type"]
 quantity_kg = st.session_state["quantity_kg"]
+
+page_voice = (
+    f"{ui['tool1_t']}. {ui['selected_crop']}: {t['crops'][crop_type]}. "
+    f"{ui['harvest_qty']}: {quantity_kg} kg. "
+    f"{ui['tool1_d']} "
+    f"{t['state_label']}, {t['district_label']}, {t['fetch_weather']}, "
+    f"{t['storage_type']}, {t['packaging_type']}, {t['predict_btn']}."
+)
+render_page_voice_guide(page_voice, lang, key_prefix="predict_loss")
 
 st.info(
     f"**{ui['selected_crop']}:** {CROP_ICONS[crop_type]} {t['crops'][crop_type]} &nbsp;|&nbsp; "
@@ -140,7 +148,6 @@ with c3:
 
 st.markdown("---")
 
-# --- LIVE / REFERENCE MANDI PRICE ---
 st.markdown(f"### 💰 {ui['mandi_title']}")
 min_p, max_p, modal_p, price_source = get_mandi_price(state, district, crop_type)
 st.caption(f"Source: {price_source} — Prices in ₹ per Quintal (100 kg)")
@@ -234,15 +241,17 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
     )
 
     if fin["decision"] == "SELL NOW":
-        st.error(
-            f"📌 **Recommendation: SELL NOW** — Storing for {storage_days} days is projected to lose "
-            f"**₹{abs(fin['net_diff']):,.0f}** after accounting for {loss_kg} kg spoilage and ₹{fin['storage_cost']:,.0f} storage cost."
+        rec_text = (
+            f"Recommendation: SELL NOW. Storing for {storage_days} days is projected to lose "
+            f"{abs(fin['net_diff']):,.0f} rupees after spoilage and storage cost."
         )
+        st.error(f"📌 **{rec_text}**")
     else:
-        st.success(
-            f"📌 **Recommendation: STORE** — Storing for {storage_days} days in {storage_type} could earn "
-            f"**₹{fin['net_diff']:,.0f} more** if the price rises by {expected_change:+.0f}%."
+        rec_text = (
+            f"Recommendation: STORE. Storing for {storage_days} days in {storage_type} could earn "
+            f"{fin['net_diff']:,.0f} rupees more if the price rises by {expected_change:+.0f} percent."
         )
+        st.success(f"📌 **{rec_text}**")
 
     st.markdown("---")
     st.markdown(f"### 🧬 {ui['adaptive_score']} ({t['crops'][crop_type]})")
@@ -269,7 +278,9 @@ if st.button(f"✅ {t['predict_btn']}", type="primary", use_container_width=True
         st.write(f"- {t['advice']['risk_low_ok']}")
 
     st.markdown(f"### 💡 {t['advice_title']}")
-    spoken_lines = [f"{t['predicted_loss']}: {loss_pct:.1f}%. {t['loss_qty']}: {loss_kg} kg."]
+    spoken_lines = [
+        f"{t['predicted_loss']}: {loss_pct:.1f}%. {t['loss_qty']}: {loss_kg} kg. {rec_text}"
+    ]
     for key in advice_keys:
         msg = t["advice"][key]
         st.success(f"👉 {msg}")

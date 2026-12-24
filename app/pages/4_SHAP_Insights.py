@@ -13,6 +13,7 @@ from src.i18n.ui_text import get_ui
 from src.utils.crop_scoring import CROP_PROFILES
 from src.utils.session_defaults import init_shared_state
 from src.utils.theme import apply_theme
+from src.utils.voice_helper import render_page_voice_guide
 
 st.set_page_config(page_title="SHAP Insights | AgriWaste AI", page_icon="📊", layout="wide")
 apply_theme()
@@ -33,19 +34,28 @@ ui = get_ui(lang)
 
 if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
-st.title(f"📊 {ui['shap_title']}")
-st.write(ui["shap_sub"])
-st.markdown("---")
-
-# Read persistent crop & quantity chosen on Dashboard
 selected_crop = st.session_state["crop_type"]
 quantity_kg = st.session_state["quantity_kg"]
 profile = CROP_PROFILES[selected_crop]
+crop_display = t["crops"].get(selected_crop, selected_crop)
 
+st.title(f"📊 {ui['shap_title']}")
+st.write(ui["shap_sub"])
+
+shap_voice = (
+    f"{ui['shap_title']}. {ui['selected_crop']}: {crop_display}. "
+    f"{ui['baseline_loss']}: {profile['baseline_loss_pct']:.1f}%. "
+    f"{ui['ideal_temp']}: {profile['ideal_temp'][0]} to {profile['ideal_temp'][1]} degrees Celsius. "
+    f"{ui['ideal_hum']}: {profile['ideal_humidity'][0]} to {profile['ideal_humidity'][1]} percent. "
+    f"{ui['cold_mult']}: {profile['storage_mult']['Cold Storage']:.2f}."
+)
+render_page_voice_guide(shap_voice, lang, key_prefix="shap_insights")
+
+st.markdown("---")
 st.info(
-    f"**{ui['selected_crop']}:** {t['crops'].get(selected_crop, selected_crop)} &nbsp;|&nbsp; "
+    f"**{ui['selected_crop']}:** {crop_display} &nbsp;|&nbsp; "
     f"**{ui['harvest_qty']}:** {quantity_kg:,} kg  \n"
     f"*({ui['change_hint']})*"
 )
@@ -141,7 +151,7 @@ except Exception as e:
 
 df = df.sort_values("Mean |SHAP| Impact (%)", ascending=True)
 
-st.subheader(f"Feature Importance for {t['crops'].get(selected_crop, selected_crop)}")
+st.subheader(f"Feature Importance for {crop_display}")
 fig = px.bar(
     df,
     x="Mean |SHAP| Impact (%)",

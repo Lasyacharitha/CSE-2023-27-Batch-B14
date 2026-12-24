@@ -12,6 +12,7 @@ from src.utils.session_defaults import (
     sync_qty_from_widget,
 )
 from src.utils.theme import apply_theme
+from src.utils.voice_helper import render_page_voice_guide
 
 st.set_page_config(
     page_title="AgriWaste AI",
@@ -55,7 +56,7 @@ CROP_ICONS = {
 }
 
 # ==============================================================================
-# VIEW 1: LANDING PAGE (with working, translated top nav buttons)
+# VIEW 1: LANDING PAGE (with working, translated top nav buttons + voice)
 # ==============================================================================
 if not st.session_state["started"]:
     active_tab = st.session_state["nav_tab"]
@@ -85,13 +86,23 @@ if not st.session_state["started"]:
             st.rerun()
 
     st.write("")
-    st.write("")
 
     if active_tab == "home":
+        home_voice = (
+            f"{ui['brand']}. {ui['hero_title'].replace('<br>', ' ')}. {ui['hero_desc']} "
+            f"{ui['choose_lang']}. {ui['get_started']}. "
+            f"{ui['feat1_t']}: {ui['feat1_d']} "
+            f"{ui['feat2_t']}: {ui['feat2_d']} "
+            f"{ui['feat3_t']}: {ui['feat3_d']} "
+            f"{ui['feat4_t']}: {ui['feat4_d']}"
+        )
+        render_page_voice_guide(home_voice, lang, key_prefix="main_home")
+        st.write("")
+
         hero_l, hero_r = st.columns([1.45, 1])
         with hero_l:
             st.markdown(
-                f"<span style='background:#e8f5e9; color:#2e7d32; padding:6px 14px; "
+                f"<span style='background:#c8e6c9; color:#1b5e20; padding:6px 14px; "
                 f"border-radius:20px; font-size:13px; font-weight:600;'>"
                 f"{ui['badge']}</span>",
                 unsafe_allow_html=True,
@@ -130,8 +141,6 @@ if not st.session_state["started"]:
                     st.rerun()
 
         st.write("")
-        st.write("")
-
         f1, f2, f3, f4 = st.columns(4)
         with f1:
             with st.container(border=True):
@@ -151,23 +160,30 @@ if not st.session_state["started"]:
                 st.caption(ui["feat4_d"])
 
     elif active_tab == "about":
+        render_page_voice_guide(f"{ui['about_title']}. {ui['about_body']}", lang, key_prefix="main_about")
         with st.container(border=True):
             st.subheader(f"ℹ️ {ui['about_title']}")
             st.write(ui["about_body"])
 
     elif active_tab == "how":
+        how_voice = f"{ui['how_title']}. " + " ".join(s.replace("*", "") for s in ui["how_steps"])
+        render_page_voice_guide(how_voice, lang, key_prefix="main_how")
         with st.container(border=True):
             st.subheader(f"⚙️ {ui['how_title']}")
             for step in ui["how_steps"]:
                 st.write(step)
 
     elif active_tab == "features":
+        feat_voice = f"{ui['features_title']}. " + " ".join(s.replace("*", "") for s in ui["features_list"])
+        render_page_voice_guide(feat_voice, lang, key_prefix="main_features")
         with st.container(border=True):
             st.subheader(f"✨ {ui['features_title']}")
             for item in ui["features_list"]:
                 st.write(item)
 
     elif active_tab == "contact":
+        contact_voice = f"{ui['contact_title']}. {ui['contact_body']} {ui['contact_email']}. {ui['contact_loc']}."
+        render_page_voice_guide(contact_voice, lang, key_prefix="main_contact")
         with st.container(border=True):
             st.subheader(f"📩 {ui['contact_title']}")
             st.write(ui["contact_body"])
@@ -175,7 +191,7 @@ if not st.session_state["started"]:
             st.write(f"- **{ui['contact_loc']}**")
 
 # ==============================================================================
-# VIEW 2: DASHBOARD (Global Persistent Crop Selector + 4 Tool Cards)
+# VIEW 2: DASHBOARD (Global Persistent Crop Selector + 5 Tool Cards + Voice)
 # ==============================================================================
 else:
     top_l, top_r = st.columns([1.6, 5])
@@ -190,6 +206,20 @@ else:
         f"<p style='text-align:center; font-size:18px; margin-top:4px;'>{ui['dash_sub']}</p>",
         unsafe_allow_html=True,
     )
+
+    cur_crop_name = t["crops"].get(st.session_state["crop_type"], st.session_state["crop_type"])
+    cur_qty = st.session_state["quantity_kg"]
+    dash_voice = (
+        f"{ui['brand']}. {ui['dash_sub']}. "
+        f"{ui['crop_bar_title']}. {ui['selected_crop']}: {cur_crop_name}. "
+        f"{ui['harvest_qty']}: {cur_qty} kg. "
+        f"{ui['open_prompt']} "
+        f"{ui['tool1_t']}: {ui['tool1_d']} "
+        f"{ui['tool2_t']}: {ui['tool2_d']} "
+        f"{ui['tool3_t']}: {ui['tool3_d']} "
+        f"{ui['tool4_t']}: {ui['tool4_d']}"
+    )
+    render_page_voice_guide(dash_voice, lang, key_prefix="dashboard")
     st.write("")
 
     crop_keys = list(CROP_ICONS.keys())
@@ -248,3 +278,11 @@ else:
             st.write(ui["tool4_d"])
             if st.button(ui["open_btn"], key="btn_shap", use_container_width=True):
                 st.switch_page("pages/4_SHAP_Insights.py")
+
+    row3_col1, row3_col2 = st.columns([1, 1])
+    with row3_col1:
+        with st.container(border=True):
+            st.subheader("📈 3-Year Market & Profit Statistics")
+            st.write("View past 3 years and next 3 years price, harvest, loss & profit trends.")
+            if st.button(ui["open_btn"], key="btn_stats", use_container_width=True):
+                st.switch_page("pages/5_Market_Statistics.py")

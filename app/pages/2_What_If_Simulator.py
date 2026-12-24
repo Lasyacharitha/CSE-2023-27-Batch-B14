@@ -12,6 +12,7 @@ from src.i18n.ui_text import get_ui
 from src.utils.crop_scoring import compute_adaptive_crop_score
 from src.utils.session_defaults import init_shared_state
 from src.utils.theme import apply_theme
+from src.utils.voice_helper import render_page_voice_guide, text_to_speech_bytes
 
 st.set_page_config(page_title="What-If Simulator | AgriWaste AI", page_icon="🧪", layout="wide")
 apply_theme()
@@ -32,10 +33,22 @@ ui = get_ui(lang)
 
 if st.button(ui["back_dash"]):
     st.session_state["started"] = True
-    st.switch_page("main.py")
+    st.switch_page("Main.py")
 
 st.title(f"🧪 {ui['tool2_t']}")
 st.write(ui["tool2_d"])
+
+crop_type = st.session_state["crop_type"]
+quantity_kg = st.session_state["quantity_kg"]
+
+sim_voice = (
+    f"{ui['tool2_t']}. {ui['tool2_d']} "
+    f"{ui['selected_crop']}: {t['crops'][crop_type]}. "
+    f"{ui['harvest_qty']}: {quantity_kg} kg. "
+    f"{ui['cur_scenario']} vs {ui['sim_scenario']}. {ui['compare_btn']}."
+)
+render_page_voice_guide(sim_voice, lang, key_prefix="what_if")
+
 st.markdown("---")
 
 CROP_ICONS = {
@@ -48,10 +61,6 @@ PACK_ICONS = {"Sacks": "🛍️", "Bamboo Basket": "🧺", "Plastic Crate": "�
 
 storage_list = list(STORAGE_ICONS.keys())
 pack_list = list(PACK_ICONS.keys())
-
-# Read persistent crop & quantity chosen on Dashboard
-crop_type = st.session_state["crop_type"]
-quantity_kg = st.session_state["quantity_kg"]
 
 st.info(
     f"**{ui['selected_crop']}:** {CROP_ICONS[crop_type]} {t['crops'][crop_type]} &nbsp;|&nbsp; "
@@ -146,11 +155,22 @@ if st.button(f"🔄 {ui['compare_btn']}", type="primary", use_container_width=Tr
     r3.metric(ui["crop_saved"], f"{saved_kg:+.1f} kg", delta=f"{saved_pct:+.1f}%")
 
     if saved_kg > 0:
-        st.success(f"Switching to the What-If scenario saves **{saved_kg:.1f} kg** of {t['crops'][crop_type]}.")
+        msg = f"Switching to the What-If scenario saves {saved_kg:.1f} kg of {t['crops'][crop_type]}."
+        st.success(msg)
     elif saved_kg < 0:
-        st.error(f"The What-If scenario increases loss by **{abs(saved_kg):.1f} kg** for {t['crops'][crop_type]}.")
+        msg = f"The What-If scenario increases loss by {abs(saved_kg):.1f} kg for {t['crops'][crop_type]}."
+        st.error(msg)
     else:
-        st.info("Both scenarios result in the same projected spoilage.")
+        msg = "Both scenarios result in the same projected spoilage."
+        st.info(msg)
+
+    audio_bytes = text_to_speech_bytes(
+        f"{ui['cur_loss']}: {cur_loss_pct:.1f}%. {ui['sim_loss']}: {sim_loss_pct:.1f}%. {msg}",
+        lang_code=lang,
+    )
+    if audio_bytes:
+        st.markdown(f"### 🔊 {t['listen_btn']}")
+        st.audio(audio_bytes, format="audio/mp3")
 
     if sim_res["warnings"]:
         st.markdown("#### ⚠️ What-If Scenario Warnings")
