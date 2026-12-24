@@ -1,6 +1,5 @@
 import io
 import streamlit as st
-from gtts import gTTS
 
 LANG_MAP = {
     "en": "en",
@@ -29,36 +28,73 @@ PLAY_HINT = {
 
 @st.cache_data(show_spinner=False)
 def text_to_speech_bytes(text: str, lang_code: str = "en") -> bytes:
-    """Convert text to MP3 audio bytes using gTTS (cached per text + language)."""
     if not text or not text.strip():
         return b""
+
     try:
-        tts = gTTS(text=text.strip(), lang=LANG_MAP.get(lang_code, "en"))
+        from gtts import gTTS
+
+        tts = gTTS(
+            text=text.strip(),
+            lang=LANG_MAP.get(lang_code, "en")
+        )
+
         fp = io.BytesIO()
         tts.write_to_fp(fp)
         fp.seek(0)
+
         return fp.read()
-    except Exception:
+
+    except Exception as e:
+        print(f"Voice generation error: {e}")
         return b""
 
 
-def render_page_voice_guide(text: str, lang_code: str = "en", key_prefix: str = "page"):
-    """Displays a prominent 'Listen to this page' button and plays audio on demand."""
-    label = LISTEN_LABELS.get(lang_code, LISTEN_LABELS["en"])
+def render_page_voice_guide(
+    text: str,
+    lang_code: str = "en",
+    key_prefix: str = "page"
+):
+    label = LISTEN_LABELS.get(
+        lang_code, LISTEN_LABELS["en"]
+    )
+
     state_key = f"voice_play_{key_prefix}_{lang_code}"
 
     with st.container(border=True):
+
         c1, c2 = st.columns([2.2, 3])
+
         with c1:
-            if st.button(label, key=f"btn_{state_key}", use_container_width=True):
+            if st.button(
+                label,
+                key=f"btn_{state_key}",
+                use_container_width=True
+            ):
                 st.session_state[state_key] = True
+
         with c2:
             if st.session_state.get(state_key, False):
-                audio_bytes = text_to_speech_bytes(text, lang_code=lang_code)
+
+                audio_bytes = text_to_speech_bytes(
+                    text,
+                    lang_code=lang_code
+                )
+
                 if audio_bytes:
                     st.audio(audio_bytes, format="audio/mp3")
                 else:
-                    st.warning("Voice audio unavailable (check internet connection).")
+                    st.warning(
+                        "Voice audio unavailable. "
+                        "Please check the internet connection."
+                    )
+
             else:
+<<<<<<< HEAD
                 st.caption(PLAY_HINT.get(lang_code, PLAY_HINT["en"]))
                 
+=======
+                st.caption(
+                    PLAY_HINT.get(lang_code, PLAY_HINT["en"])
+                )
+>>>>>>> 3600b77 (previous and future statistics)
